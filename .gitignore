@@ -1,0 +1,36 @@
+# 密钥与本地环境
+.env
+deploy/.env
+*.local
+
+# 运行时数据与持久化附件（绝不提交私密数据与大文件）
+data/db/
+data/raw_attachments/
+data/markdown_vault/
+data/qzone_media/
+data/backups/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+backend/static/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

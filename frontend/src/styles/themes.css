@@ -1,0 +1,176 @@
+/* 大肥鱼 V2.0 双模式语义视觉系统
+ * 模式 A（日常驾驶舱 cockpit）：柔光粉 · 丁香紫 · 纯净白（高对比 WCAG AA 深紫炭黑正文）
+ * 模式 B（专业白盒实验室 lab）：深空紫 · 暗夜蓝 · 冰晶白 + 克制边框与 SVG 微流光
+ * 一键护眼开关（eye-care="soft"）：降暗高亮并关闭全部装饰性微流光动画
+ */
+
+:root,
+[data-ui-mode="cockpit"] {
+  --bg-canvas: #faf7fc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f5eff9;
+  --bg-accent-soft: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 100%);
+  --border-hairline: #eadff2;
+  --border-strong: #d5bfe6;
+  --text-primary: #1e1b4b;
+  --text-secondary: #433878;
+  --text-muted: #6b5e8f;
+  --accent-primary: #7c3aed;
+  --accent-pink: #db2777;
+  --track-public-fg: #0f766e;
+  --track-public-bg: #f0fdfa;
+  --track-public-border: #2dd4bf;
+  --track-private-fg: #7e22ce;
+  --track-private-bg: #faf5ff;
+  --track-private-border: #c084fc;
+  --chart-vec: #7c3aed;
+  --chart-bm25: #0d9488;
+  --chart-rrf: #db2777;
+  --chart-grid: #e9d5ff;
+  --chart-axis: #4c1d95;
+  --code-bg: #1e1b4b;
+  --code-fg: #f8fafc;
+}
+
+[data-ui-mode="lab"] {
+  --bg-canvas: #090d1a;
+  --bg-surface: #11182d;
+  --bg-subtle: #18213d;
+  --bg-accent-soft: linear-gradient(135deg, rgba(109, 40, 217, 0.24) 0%, rgba(15, 23, 42, 0.92) 100%);
+  --border-hairline: rgba(148, 163, 255, 0.22);
+  --border-strong: rgba(167, 139, 250, 0.45);
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-primary: #a78bfa;
+  --accent-pink: #f472b6;
+  --track-public-fg: #5eead4;
+  --track-public-bg: rgba(13, 148, 136, 0.18);
+  --track-public-border: rgba(45, 212, 191, 0.55);
+  --track-private-fg: #e9d5ff;
+  --track-private-bg: rgba(126, 34, 206, 0.25);
+  --track-private-border: rgba(192, 132, 252, 0.6);
+  --chart-vec: #a78bfa;
+  --chart-bm25: #2dd4bf;
+  --chart-rrf: #f472b6;
+  --chart-grid: rgba(148, 163, 255, 0.22);
+  --chart-axis: #e2e8f0;
+  --code-bg: #050814;
+  --code-fg: #e2e8f0;
+  color-scheme: dark;
+}
+
+[data-ui-mode="lab"][data-eye-care="soft"] {
+  --bg-canvas: #101522;
+  --bg-surface: #171e30;
+  --bg-subtle: #1f273d;
+  --border-hairline: rgba(148, 163, 184, 0.2);
+  --border-strong: rgba(167, 139, 250, 0.28);
+  --text-primary: #e2e8f0;
+  --accent-primary: #93c5fd;
+  --accent-pink: #cbd5e1;
+}
+
+/* 实验室模式克制适配：统一映射常用浅色面板与文本，保证高对比与零刺眼块 */
+[data-ui-mode="lab"] body {
+  background: radial-gradient(circle at 18% 0%, rgba(109, 40, 217, 0.16), transparent 46%),
+    radial-gradient(circle at 86% 10%, rgba(30, 64, 175, 0.16), transparent 42%),
+    var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+[data-ui-mode="lab"] .dfy-surface {
+  background-color: var(--bg-surface);
+  border-color: var(--border-hairline);
+  color: var(--text-primary);
+}
+
+[data-ui-mode="lab"] .dfy-surface-subtle {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-hairline);
+  color: var(--text-secondary);
+}
+
+/* 兼容既有页面 Tailwind 语义类的暗夜平滑过渡 */
+[data-ui-mode="lab"] .bg-white {
+  background-color: var(--bg-surface);
+}
+
+[data-ui-mode="lab"] .bg-slate-50,
+[data-ui-mode="lab"] .bg-slate-100,
+[data-ui-mode="lab"] .bg-slate-100\/90 {
+  background-color: var(--bg-subtle);
+}
+
+[data-ui-mode="lab"] .text-slate-900,
+[data-ui-mode="lab"] .text-slate-800 {
+  color: var(--text-primary);
+}
+
+[data-ui-mode="lab"] .text-slate-700,
+[data-ui-mode="lab"] .text-slate-600 {
+  color: var(--text-secondary);
+}
+
+[data-ui-mode="lab"] .text-slate-500 {
+  color: var(--text-muted);
+}
+
+[data-ui-mode="lab"] .border-slate-200,
+[data-ui-mode="lab"] .border-slate-300 {
+  border-color: var(--border-hairline);
+}
+
+[data-ui-mode="lab"] input,
+[data-ui-mode="lab"] select,
+[data-ui-mode="lab"] textarea {
+  background-color: #0d1326;
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+/* 克制的白盒管线微流光（仅作用于连线与激活边框；开启护眼即静默） */
+@keyframes dfyFlowDash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes dfyPulseSoft {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.3), 0 0 14px rgba(124, 58, 237, 0.16);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.45), 0 0 18px rgba(124, 58, 237, 0.28);
+  }
+}
+
+.dfy-flow-edge {
+  stroke-dasharray: 6 6;
+  animation: dfyFlowDash 2.2s linear infinite;
+}
+
+.dfy-lab-glow-card {
+  animation: dfyPulseSoft 4.2s ease-in-out infinite;
+}
+
+[data-eye-care="soft"] .dfy-flow-edge,
+[data-eye-care="soft"] .dfy-lab-glow-card {
+  animation: none !important;
+  box-shadow: none !important;
+}
+
+/* 防文字出框与代码块可读性底座 */
+.dfy-wrap-safe {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.dfy-code-block {
+  background-color: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--border-hairline);
+  border-radius: 0.5rem;
+  font-family: var(--font-mono);
+}

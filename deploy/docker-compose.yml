@@ -1,0 +1,73 @@
+services:
+  napcat:
+    image: ghcr.io/napneko/nodenapcat:latest
+    container_name: dafeiyu-napcat
+    hostname: napcat-local
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      ACCOUNT: ${BOT_QQ_ACCOUNT:-}
+      NAPCAT_QUICK_ACCOUNT: ${BOT_QQ_ACCOUNT:-}
+    ports:
+      # 仅绑定宿主机回环地址，防止面板暴露到局域网或公网
+      - "127.0.0.1:6099:6099"
+    volumes:
+      - dafeiyu_napcat_config:/app/napcat/config
+      - dafeiyu_napcat_qq:/root/.config/QQ
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+  dafeiyu-app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: dafeiyu-app
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      DAFEIYU_DATA_DIR: /app/data
+      DAFEIYU_DOCS_DIR: /app/docs
+    ports:
+      # 仅绑定宿主机回环地址；远程访问走 Tailscale / ZeroTier
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # ADR-003: SQLite 三物理库走 WSL2 ext4 命名卷，彻底规避 Windows NTFS 锁与性能问题
+      - dafeiyu_db_vol:/app/data/db
+      # 业务资产与每日备份包挂载宿主机目录，便于浏览与迁移
+      - ../data/raw_attachments:/app/data/raw_attachments
+      - ../data/markdown_vault:/app/data/markdown_vault
+      - ../data/backups:/app/data/backups
+      # 系统自知文档只读挂载
+      - ../docs:/app/docs:ro
+      - ../launcher:/app/launcher:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/system/health', timeout=3)"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+volumes:
+  dafeiyu_db_vol:
+    name: dafeiyu_db_vol
+  dafeiyu_napcat_config:
+    name: dafeiyu_napcat_config
+  dafeiyu_napcat_qq:
+    name: dafeiyu_napcat_qq

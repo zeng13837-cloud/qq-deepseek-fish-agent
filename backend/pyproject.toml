@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dafeiyu-backend"
+version = "1.0.0"
+description = "大肥鱼智能体系统 V1.0 核心后端服务"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "uvicorn[standard]>=0.32.0,<1.0.0",
+    "pydantic>=2.9.0,<3.0.0",
+    "pydantic-settings>=2.6.0,<3.0.0",
+    "sqlalchemy>=2.0.36,<2.1.0",
+    "alembic>=1.14.0,<2.0.0",
+    "sqlite-vec>=0.1.6,<1.0.0",
+    "jieba>=0.42.1,<1.0.0",
+    "pyjwt>=2.9.0,<3.0.0",
+    "httpx>=0.27.2,<1.0.0",
+    "apscheduler>=3.10.4,<4.0.0",
+    "python-multipart>=0.0.12,<1.0.0",
+    "tiktoken>=0.8.0,<1.0.0",
+    "pymupdf>=1.24.0,<2.0.0",
+    "trafilatura>=1.12.0,<3.0.0",
+    "python-docx>=1.1.0,<2.0.0",
+    "python-pptx>=1.0.2,<2.0.0",
+    "pillow>=11.0.0,<12.0.0",
+    "openpyxl>=3.1.0,<4.0.0",
+    "pyyaml>=6.0.0,<7.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0,<9.0.0",
+    "pytest-asyncio>=0.24.0,<1.0.0",
+    "ruff>=0.7.0,<1.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint.isort]
+known-third-party = ["alembic"]
